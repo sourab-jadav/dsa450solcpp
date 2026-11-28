@@ -1,87 +1,77 @@
-#include <algorithm>
-#include <cmath>
+
+
 #include <iostream>
-#include <stack>
-
-
+#include<stack>
+#include<vector>
 using namespace std;
 
+
 // [[id:d50c6056-3b74-403a-8dc9-e654fa548bb7]]
-int main(int argc, char *argv[])
-{
+// Function to find next smaller for every element
+vector<int> nextSmaller(vector<int>& arr) {
+    int n = arr.size();
 
+    vector<int> nextS(n, n);
 
+    stack<int> st;
 
+    for (int i = 0; i < n; ++i) {
+        while (!st.empty() && arr[i] < arr[st.top()]) {
 
-    int arr[]={60, 20, 50, 40, 10, 50, 60};
-    // int arr[]={ 17,8,20,15,7};
-    int n=sizeof(arr)/sizeof(arr[0]);
-
-    int arrea=arr[0];
-    int min_height=arr[0];
-
-    int left_smaller[n];
-    int right_smaller[n];
-
-    right_smaller[n-1]=n-1;
-        stack<int>stk;
-        stk.push(n-1);
-        for(int i=n-2;i>=0;i--){
-            if (arr[i]>arr[stk.top()]) {
-                right_smaller[i]=stk.top();
-                stk.push(i);
-            }else{
-                while (!stk.empty() && arr[stk.top()] >= arr[i]) {
-                    stk.pop();
-                }
-                if (!stk.empty()) {
-                    right_smaller[i]=stk.top();
-                    stk.push(i);
-                }else {
-                    right_smaller[i]=n-1;
-                    stk.push(i);
-                }
-            }
+            // Setting the index of the next smaller element
+            // for the top of the stack
+            nextS[st.top()] = i;
+            st.pop();
         }
-        while (!stk.empty()) {
-            stk.pop();
+        st.push(i);
+    }
+    return nextS;
+}
+
+// Function to find previous smaller for every element
+vector<int> prevSmaller(vector<int>& arr) {
+    int n = arr.size();
+
+    vector<int> prevS(n, -1);
+
+    stack<int> st;
+
+    for (int i = 0; i < n; ++i) {
+        while (!st.empty() && arr[i] < arr[st.top()]) {
+
+            // Setting the index of the previous smaller element
+            //  for the top of the stack
+            st.pop();
         }
-        left_smaller[0]=0;
-        stk.push(0);
-        for(int i=1;i<n;i++){
-            if (arr[i]>arr[stk.top()]) {
-                left_smaller[i]=stk.top();
-                stk.push(i);
-            }else{
-                // stk top element is greater than arr[i]
-                while (!stk.empty() && arr[stk.top()] >= arr[i]) {
-                    stk.pop();
-                }
-                if(!stk.empty()){
-                    left_smaller[i]=stk.top();
-                    stk.push(i);
-                }else{
-                    left_smaller[i]=0;
-                    stk.push(i);
-                }
-            }
+        if (!st.empty()) {
+            prevS[i] = st.top();
         }
+        st.push(i);
+    }
+    return prevS;
+}
 
-        for(int i=0;i<n;i++){
-            cout << left_smaller[i] << " ";
-        }
-        cout<<endl;
+// Function to calculate the maximum rectangular
+// area in the Histogram
+int getMaxArea(vector<int>& arr) {
+    vector<int> prevS = prevSmaller(arr);
+    vector<int> nextS = nextSmaller(arr);
 
-        for(int i=0;i<n;i++){
-            cout << right_smaller[i] << " ";
-        }
-        cout<<endl;
-        // now finding the max area
-        // how will you find the max area of the rectange
+    int maxArea = 0;
 
+    // Calculate the area for each Histogram bar
+    for (int i = 0; i < arr.size(); ++i) {
 
+        int width = nextS[i] - prevS[i] - 1;
+        int area = arr[i] * width;
+        maxArea = max(maxArea, area);
+    }
 
+    return maxArea;
+}
 
-
+int main() {
+    vector<int> arr = {60, 20, 50, 40, 10, 50, 60};
+    cout << getMaxArea(arr) << endl;
     return 0;
 }
