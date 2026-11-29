@@ -1,74 +1,61 @@
 
 
+#include <algorithm>
 #include <iostream>
 #include<stack>
 #include<vector>
 using namespace std;
 
+// https://www.geeksforgeeks.org/dsa/largest-rectangular-area-in-a-histogram-using-stack/
+//
+// go through the slides in the above page to understand to implement using one stack
+//
+// [[id:18b0b1ac-17df-4931-bd00-83906412ba85]]
 
-// [[id:d50c6056-3b74-403a-8dc9-e654fa548bb7]]
-// Function to find next smaller for every element
-vector<int> nextSmaller(vector<int>& arr) {
-    int n = arr.size();
+int getMaxArea(vector<int>arr){
 
-    vector<int> nextS(n, n);
+    stack<int> stk;
+    int n=arr.size();
+    int area={};
+    for(int i=0;i<n;i++){
 
-    stack<int> st;
+        while (!stk.empty() && arr[i]<arr[stk.top()]) {
 
-    for (int i = 0; i < n; ++i) {
-        while (!st.empty() && arr[i] < arr[st.top()]) {
+            // if we are here means
+            // i is the right_smaller index for arr[stk.top()]
+            int tp=stk.top();
+            stk.pop();
 
-            // Setting the index of the next smaller element
-            // for the top of the stack
-            nextS[st.top()] = i;
-            st.pop();
+            int width=stk.empty()?i:(i-stk.top()-1);
+            area=max(area,arr[tp]*width);
         }
-        st.push(i);
+
+
+        stk.push(i);            // pushing the current index into the stack
     }
-    return nextS;
+    // it is possible that the stk will not be empty here
+    // and we can also conclude the for left elements in the stack
+    // there is no right smaller so we keep n as the right smaller
+    while (!stk.empty()) {
+        int tp=stk.top();
+        stk.pop();
+        int width=stk.empty()?n:(n-stk.top()-1);
+        area=max(area,arr[tp]*width);
+    }
+
+    cout << "max area is "<<area << " "<<endl;
+    return area;
+
 }
 
-// Function to find previous smaller for every element
-vector<int> prevSmaller(vector<int>& arr) {
-    int n = arr.size();
 
-    vector<int> prevS(n, -1);
 
-    stack<int> st;
 
-    for (int i = 0; i < n; ++i) {
-        while (!st.empty() && arr[i] < arr[st.top()]) {
 
-            // Setting the index of the previous smaller element
-            //  for the top of the stack
-            st.pop();
-        }
-        if (!st.empty()) {
-            prevS[i] = st.top();
-        }
-        st.push(i);
-    }
-    return prevS;
-}
+
 
 // Function to calculate the maximum rectangular
 // area in the Histogram
-int getMaxArea(vector<int>& arr) {
-    vector<int> prevS = prevSmaller(arr);
-    vector<int> nextS = nextSmaller(arr);
-
-    int maxArea = 0;
-
-    // Calculate the area for each Histogram bar
-    for (int i = 0; i < arr.size(); ++i) {
-
-        int width = nextS[i] - prevS[i] - 1;
-        int area = arr[i] * width;
-        maxArea = max(maxArea, area);
-    }
-
-    return maxArea;
-}
 
 int main() {
     vector<int> arr = {60, 20, 50, 40, 10, 50, 60};
