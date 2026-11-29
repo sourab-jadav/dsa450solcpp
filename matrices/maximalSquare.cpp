@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 #include <vector>
 
@@ -41,11 +42,7 @@ public:
         for(int i=1;i<m;i++){
             for(int j=1;j<n;j++){
                 if (matrix[i][j]=='1') {
-                    if (matrix[i-1][j-1]=='1' && matrix[i-1][j]=='1' && matrix[i][j-1]=='1'){
-                        dp[i][j]=min(dp[i-1][j],min(dp[i][j-1],dp[i-1][j-1]))+1;
-                    }else{
-                        dp[i][j]=1;
-                    }
+                    dp[i][j]=min(dp[i-1][j],min(dp[i][j-1],dp[i-1][j-1]))+1;
                 }else {
                     dp[i][j]=0;
                 }
